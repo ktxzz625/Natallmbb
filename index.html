@@ -963,9 +963,6 @@ for(let i=0;i<18;i++){const e=document.createElement('i'),s=20+R()*60;e.classNam
 </style>
 
 <style>
-/* fundo parado enquanto uma janela está aberta */
-html:has(.modal.open){overflow:hidden}
-.modal{overscroll-behavior:contain}
 /* brincadeiras: centraliza sem cortar o topo */
 #jogoM.open{justify-content:flex-start}
 #jogoM>*{flex-shrink:0}
@@ -1126,26 +1123,6 @@ const aviso=env.nextElementSibling;aviso.id='avisoCarta';aviso.textContent='🔒
 const abrirCarta=env.onclick;
 env.onclick=()=>{if(liberado())abrirCarta();else $('#arvore').scrollIntoView()};
 $('#acender').addEventListener('click',atualizar);
-})();
-</script>
-<script>
-/* o "voltar" do celular fecha a janela aberta em vez de sair do presente */
-(()=>{
-let marcado=false,voltando=false;
-const aberta=()=>document.querySelector('.modal.open');
-const sincronizar=()=>{if(voltando)return;
- if(aberta()&&!marcado){history.pushState({janela:1},'');marcado=true}
- else if(!aberta()&&marcado){marcado=false;voltando=true;history.back()}};
-const obs=new MutationObserver(sincronizar);
-document.querySelectorAll('.modal').forEach(m=>obs.observe(m,{attributes:true,attributeFilter:['class']}));
-addEventListener('popstate',()=>{
- if(voltando){voltando=false;sincronizar();return}
- marcado=false;
- document.querySelectorAll('.modal.open').forEach(m=>{
-  if(m.id==='valeM')$('#fecharVale').click();
-  else{m.classList.remove('open');if(m.id==='jogoM')m.innerHTML=''}
- });
-});
 })();
 </script>
 </body></html>
