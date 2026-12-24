@@ -918,4 +918,175 @@ const varal=()=>{let h='viewBox="0 0 400 46" preserveAspectRatio="xMidYMin slice
 const pin=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0-80L20-46H10L32-14H18L42 24H-42L-18-14H-32L-10-46H-20Z" fill="${c}"/>`;
 enfeite('#capa','viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice">'+pin(30,115,1,'#1d3a63')+pin(75,128,.7,'#24497a')+pin(370,112,1.1,'#1d3a63')+pin(322,130,.7,'#24497a')+'<path d="M0 118Q90 90 200 122T400 108V150H0Z" fill="#c9d4f2"/><path d="M0 138Q120 112 230 136T400 130V150H0Z" fill="#fff"/>','paisagem');
 for(let i=0;i<18;i++){const e=document.createElement('i'),s=20+R()*60;e.className='fx bokeh';e.style.cssText=`left:${R()*90}%;top:${R()*95}%;width:${s}px;height:${s}px;animation-delay:-${R()*3}s`;$('#musica').prepend(e)}
-</script></body></html>
+</script><!-- brincadeiras dos presentes -->
+<style>
+#jogoM{background:radial-gradient(ellipse at center,#1d3027,#070e16);color:#fff3d5;text-align:center;overscroll-behavior:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#jogoM.open{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#jogoM h3{font-size:2rem;font-weight:700;max-width:320px;line-height:1.25;margin-bottom:8px}
+#jogoM .ajuda{font-size:.95rem;color:#e9d3a0;max-width:300px;min-height:3em;line-height:1.5}
+#jogoM .sair{background:none;border:0;color:#cbbd97;font:inherit;font-size:.85rem;text-decoration:underline;margin-top:18px;padding:8px;cursor:pointer}
+.palco{position:relative;width:250px;height:250px;margin:14px 0;flex:none}
+.palco svg{display:block;width:100%;height:100%;overflow:visible}
+/* cimento */
+.comMarreta{touch-action:none}
+.marreta{position:absolute!important;right:14px;bottom:40px;width:86px!important;height:110px!important;z-index:5;touch-action:none;cursor:grab;filter:drop-shadow(0 6px 6px #0008);rotate:-20deg}
+.marreta.mao{cursor:grabbing;rotate:-35deg}.marreta.pancada{animation:pancada .25s}
+@keyframes pancada{50%{rotate:15deg}}
+.cartinha{position:absolute;left:55px;top:105px;width:140px;height:90px;border-radius:8px;background:linear-gradient(#fdf3df,#f3e1bd);color:#a81f38;font-size:2.4rem;line-height:90px;box-shadow:0 6px 16px #0006;opacity:0;transition:transform .9s .25s cubic-bezier(.3,1.4,.5,1),opacity .3s .25s}
+.cartinha.sobe{opacity:1;transform:translateY(-105px) scale(1.1)}
+.palco>.caixinha{position:relative;z-index:2}
+.caco{transition:transform .8s cubic-bezier(.4,0,1,1),opacity .8s}
+.quebrou .caco{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}
+.trinca{opacity:0;fill:none;stroke:#2b2b2d;stroke-width:3;stroke-linejoin:round}
+.trinca.on{opacity:1}.quebrou .trinca{opacity:0}
+.treme{animation:treme .3s}
+@keyframes treme{25%{transform:translate(-7px,3px)}50%{transform:translate(6px,-3px)}75%{transform:translate(-4px,1px)}}
+.po{position:absolute;width:9px;height:9px;border-radius:50%;background:#b9b7b2;pointer-events:none;animation:po .7s forwards}
+@keyframes po{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+/* raspadinha */
+.raspa{position:relative;width:290px;height:190px;margin:16px 0;border-radius:14px;background:linear-gradient(135deg,#fff9e9,#f0dfbd);color:#752b3a;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;box-shadow:0 16px 36px #0008;flex:none;overflow:hidden}
+.raspa b{font-size:1.7rem;line-height:1.25}
+.raspa canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .6s}
+/* caixas e cadeado */
+.caixinha{background:none;border:0;padding:0;width:100%;height:100%;cursor:pointer}
+.caixinha .tp{transition:transform .5s,opacity .5s}
+.caixinha.abre .tp{transform:translate(40px,-90px) rotate(30deg);opacity:0}
+.discos{display:flex;gap:8px;align-items:center;margin:20px 0}
+.disco{display:flex;flex-direction:column;align-items:center;gap:6px}
+.disco button{font-size:1.1rem;width:52px;height:40px;border-radius:10px;border:1px solid #e9c46a;background:#ffffff12;color:#ffe9b0;cursor:pointer;touch-action:manipulation}
+.disco b{font-size:2.3rem;width:52px;line-height:62px;border-radius:10px;background:linear-gradient(#fff8e2,#dcc187);color:#5b2a20}
+.discos i{font-size:1.8rem;font-style:normal;color:#e9c46a}
+#envelope.trancado{filter:grayscale(.55) brightness(.92)}
+#cadeadinho{transition:opacity .8s}
+</style>
+<div class="modal" id="jogoM"></div>
+<script>
+(()=>{
+const jogo=$('#jogoM'),abertos=new Set();
+const liberado=()=>abertos.size===VALES.length;
+const vibra=t=>{try{navigator.vibrate&&navigator.vibrate(t)}catch(e){}};
+
+const CORES=[['#cf6277','#fff3e2'],['#2f7d57','#f3c969'],['#efd3da','#b3263c'],['#7d4bb0','#f3c969']];
+function mostrarVale(i){
+ const [t,d]=VALES[i];$('#vTitulo').textContent=t;$('#vDesc').textContent=d;$('#vNum').textContent='Nº 0'+(i+1);
+ jogo.className='modal';jogo.innerHTML='';$('#miolo').classList.remove('pronto');$('#envVale').classList.remove('abrindo');$('#valeM').classList.add('open');$('#valeM').scrollTop=0;
+}
+function abrindoPresente(i){
+ jogo.className='modal open';
+ jogo.innerHTML=`<h3 class="cur">Olha o seu presente!</h3><div class="palco"><div class="cartinha">&#9733;</div><div class="caixinha">${desenhoCaixa(...CORES[i])}</div></div>`;
+ jogo.scrollTop=0;const cx=jogo.querySelector('.caixinha'),ct=jogo.querySelector('.cartinha');
+ espera(700,()=>{if(!cx.isConnected)return;vibra(60);cx.classList.add('abre');ct.classList.add('sobe')});
+ espera(2300,()=>{if(cx.isConnected)mostrarVale(i)});
+}
+function ganhou(i){
+ if(!jogo.classList.contains('open'))return;
+ abertos.add(i);pres[i].classList.remove('fechado');abrindoPresente(i);atualizar();
+}
+function atualizar(){
+ const n=abertos.size;
+ $('#dica').innerHTML=liberado()?'Você abriu todos!<br><small>agora o do coração está destrancado</small>':`Abre os presentes, meu bem<br><small>${n} de 4 abertos · o do coração abre por último</small>`;
+ if(liberado()){$('#cadeadinho').style.opacity=0;env.classList.remove('trancado');$('#avisoCarta').textContent='toque para desfazer o laço'}
+}
+function tela(titulo,ajuda,miolo){
+ jogo.className='modal open';
+ jogo.innerHTML=`<h3 class="cur">${titulo}</h3><p class="ajuda">${ajuda}</p>${miolo}<button class="sair">deixar pra depois</button>`;
+ jogo.scrollTop=0;
+ jogo.querySelector('.sair').onclick=()=>{jogo.classList.remove('open');jogo.innerHTML=''};
+}
+const q=s=>jogo.querySelector(s);
+const desenhoCaixa=(cor,fita)=>`<svg viewBox="0 0 100 100"><ellipse cx="50" cy="93" rx="42" ry="5" fill="#0005"/><rect x="16" y="42" width="68" height="50" rx="4" fill="${cor}"/><rect x="44" y="42" width="12" height="50" fill="${fita}"/><g class="tp"><rect x="11" y="30" width="78" height="15" rx="4" fill="${cor}"/><rect x="11" y="30" width="78" height="5" rx="2" fill="#fff" opacity=".3"/><rect x="44" y="30" width="12" height="15" fill="${fita}"/><path d="M50 30C22 4 24 36 50 30C76 36 78 4 50 30" fill="${fita}"/><circle cx="50" cy="29" r="5" fill="${fita}" stroke="#0003"/></g></svg>`;
+
+/* 1. cimento e marreta */
+function cimento(i){
+ const cacos=[['40,42 100,30 112,100 62,118 30,92',-90,-80,-50],['100,30 172,36 160,92 112,100',10,-120,30],['172,36 214,70 208,128 160,92',100,-60,60],['30,92 62,118 72,168 26,178',-110,30,-40],['62,118 112,100 160,92 142,160 72,168',0,130,15],['160,92 208,128 216,184 142,160',110,50,45],['26,178 72,168 142,160 116,214 34,212',-70,110,-30],['142,160 216,184 204,216 116,214',80,110,35]];
+ const pontos=Array.from({length:110},()=>`<circle cx="${45+R()*155}" cy="${55+R()*145}" r="${.8+R()*2.2}" fill="${R()>.5?'#6d6c69':'#c4c2bc'}"/>`).join('');
+ tela('Ops, acho que caiu cimento aqui...','Pega a marretinha e bate no cimento 3 vezes!',
+ `<div class="palco"><svg viewBox="0 0 240 240"><g transform="translate(30 30) scale(1.8)">${desenhoCaixa(...CORES[i]).replace(/<\/?svg[^>]*>/g,'')}</g>
+ <g>${cacos.map(([p,x,y,r])=>`<polygon class="caco" points="${p}" fill="#999791" stroke="#999791" stroke-width="2" style="--x:${x}px;--y:${y}px;--r:${r}deg;transform-origin:120px 120px"/>`).join('')}</g>
+ <g class="caco" style="--x:0px;--y:60px;--r:0deg">${pontos}<path d="M40 42L100 30L172 36L214 70L208 128L216 184L204 216L116 214L34 212L26 178L30 92Z" fill="none" stroke="#77756f" stroke-width="3"/></g>
+ <path class="trinca" d="M172 36L150 62L160 92L132 104L140 122"/><path class="trinca" d="M30 92L62 118L96 108L112 130L142 160L150 190"/><path class="trinca" d="M100 30L112 72L96 108L72 140L72 168L48 190L34 212M112 130L170 140L216 184M142 160L116 214"/></svg></div>
+ <svg class="marreta" viewBox="0 0 70 90"><rect x="30" y="28" width="10" height="60" rx="4" fill="#b9793f"/><rect x="30" y="62" width="10" height="26" rx="4" fill="#c0243e"/><rect x="6" y="8" width="58" height="28" rx="6" fill="#6f7683"/><rect x="6" y="8" width="58" height="9" rx="4" fill="#a7aebb"/><rect x="4" y="6" width="10" height="32" rx="3" fill="#555c69"/><rect x="56" y="6" width="10" height="32" rx="3" fill="#555c69"/></svg>`);
+ jogo.classList.add('comMarreta');
+ const m=q('.marreta'),palco=q('.palco');
+ let pega=null,armada=true,golpes=0,yGolpe=0,px=0,py=0;
+ const bater=()=>{golpes++;vibra(60);
+  jogo.querySelectorAll('.trinca')[golpes-1].classList.add('on');
+  palco.classList.remove('treme');void palco.offsetWidth;palco.classList.add('treme');
+  for(let k=0;k<12;k++){const p=document.createElement('i');p.className='po';p.style.cssText=`left:${60+R()*130}px;top:${70+R()*110}px;--x:${R()*160-80}px;--y:${R()*140-60}px`;palco.append(p);espera(700,()=>p.remove())}
+  if(golpes===3){vibra([80,40,120]);palco.classList.add('quebrou');q('.ajuda').textContent='Quebrou!! Olha o seu presente';espera(1600,()=>ganhou(i))}
+  else q('.ajuda').textContent=golpes===1?'Isso! Já trincou... faltam 2':'Mais uma, com força!';
+ };
+ /* arrasta livre; vale um golpe cada vez que a cabeça da marreta acerta o cimento */
+ m.onpointerdown=e=>{e.preventDefault();pega={x:e.clientX-px,y:e.clientY-py};m.setPointerCapture(e.pointerId);m.classList.add('mao')};
+ m.onpointermove=e=>{if(!pega||golpes>=3)return;
+  const r=m.getBoundingClientRect(),baseX=r.left-px,baseY=r.top-py;
+  px=Math.max(-baseX,Math.min(innerWidth-r.width-baseX,e.clientX-pega.x));
+  py=Math.max(-baseY,Math.min(innerHeight-r.height-baseY,e.clientY-pega.y));
+  m.style.translate=`${px}px ${py}px`;
+  const n=m.getBoundingClientRect(),p=palco.getBoundingClientRect(),cx=n.left+n.width/2,cy=n.top+n.height*.25;
+  const dentro=cx>p.left+30&&cx<p.right-30&&cy>p.top+30&&cy<p.bottom-30;
+  if(!dentro||cy<yGolpe-50)armada=true;
+  if(dentro&&armada){armada=false;yGolpe=cy;m.classList.remove('pancada');void m.getBoundingClientRect();m.classList.add('pancada');bater()}};
+ m.onpointerup=m.onpointercancel=()=>{pega=null;m.classList.remove('mao')};
+}
+
+/* 2. raspadinha */
+function raspadinha(i){
+ tela('Raspadinha de Natal','Passa o dedo no dourado pra descobrir o que tem embaixo.',
+ `<div class="raspa"><span style="width:120px;height:120px">${desenhoCaixa(...CORES[i])}</span><b class="cur">Você achou!</b><canvas width="580" height="380"></canvas></div>`);
+ const c=q('canvas'),x=c.getContext('2d'),g=x.createLinearGradient(0,0,580,380);
+ [[0,'#a8792a'],[.3,'#f6dd92'],[.5,'#c99a43'],[.72,'#fbe9ad'],[1,'#9c6f24']].forEach(([a,b])=>g.addColorStop(a,b));
+ x.fillStyle=g;x.fillRect(0,0,580,380);
+ for(let k=0;k<500;k++){x.fillStyle=R()>.5?'#fff6':'#7a521533';x.fillRect(R()*580,R()*380,3,3)}
+ x.fillStyle='#6b4310';x.textAlign='center';x.font='700 56px "Dancing Script",cursive';x.fillText('raspe aqui',290,208);
+ let ant=null,fim=false;
+ const ponto=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*580/r.width,(e.clientY-r.top)*380/r.height]};
+ const raspar=e=>{const p=ponto(e);x.globalCompositeOperation='destination-out';x.lineWidth=74;x.lineCap='round';x.beginPath();x.moveTo(...(ant||p));x.lineTo(p[0]+.1,p[1]);x.stroke();ant=p};
+ const conferir=()=>{const d=x.getImageData(0,0,580,380).data;let v=0,t=0;for(let k=3;k<d.length;k+=4*97){t++;if(d[k]<40)v++}
+  if(!fim&&v/t>.55){fim=true;vibra(80);c.style.opacity=0;c.style.pointerEvents='none';q('.ajuda').textContent='Achou!!';espera(1500,()=>ganhou(i))}};
+ c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);ant=null;raspar(e)};
+ c.onpointermove=e=>{if(ant&&!fim){raspar(e);conferir()}};
+ c.onpointerup=c.onpointercancel=()=>{ant=null;conferir()};
+}
+
+/* 3. caixa dentro de caixa */
+function caixas(i){
+ tela('Um presente... será?','Toca na caixa pra abrir.','<div class="palco"></div>');
+ const etapas=[['#7d4bb0','#f3c969',250,'Ué, outra caixa?? Abre essa também'],['#b3263c','#fff3e2',190,'Mais uma kkkkk, agora vai'],['#2f5f9e','#f3c969',130,'Agora sim!!']];
+ let n=0;const palco=q('.palco');
+ const por=()=>{const[cor,fita,t]=etapas[n];palco.innerHTML=`<button class="caixinha" aria-label="Abrir a caixa" style="width:${t}px;height:${t}px;margin:${(250-t)/2}px">${desenhoCaixa(cor,fita)}</button>`;
+  const b=palco.firstChild;b.onclick=()=>{b.onclick=null;vibra(40);b.classList.add('abre');q('.ajuda').textContent=etapas[n][3];
+   espera(800,()=>{if(!palco.isConnected)return;n++;if(n<3)por();else{palco.innerHTML='<div style="font-size:5rem;line-height:250px">&#127873;</div>';espera(700,()=>{if(palco.isConnected)ganhou(i)})}})}};
+ por();
+}
+
+/* 4. cadeado com a data de vocês */
+function cadeado(i){
+ const certo=[INICIO.getDate(),INICIO.getMonth()+1].map(v=>String(v).padStart(2,'0')).join('');
+ const disco='<div class="disco"><button aria-label="Aumentar">&#9650;</button><b>0</b><button aria-label="Diminuir">&#9660;</button></div>';
+ tela('Esse aqui tem senha','Dia e mês em que a nossa estrela começou a brilhar.',`<div class="discos">${disco+disco}<i>/</i>${disco+disco}</div><button class="botao abrir">Abrir</button>`);
+ const ds=[...jogo.querySelectorAll('.disco')];
+ ds.forEach(d=>{const b=d.querySelector('b'),[sobe,desce]=d.querySelectorAll('button');sobe.onclick=()=>b.textContent=(+b.textContent+1)%10;desce.onclick=()=>b.textContent=(+b.textContent+9)%10});
+ let erros=0;
+ q('.abrir').onclick=()=>{const v=ds.map(d=>d.querySelector('b').textContent).join(''),cx=q('.discos');
+  if(v===certo){q('.abrir').disabled=true;vibra(80);q('.ajuda').textContent='Você lembrou!! ❤️';espera(1200,()=>{if(cx.isConnected)ganhou(i)})}
+  else{erros++;cx.classList.remove('treme');void cx.offsetWidth;cx.classList.add('treme');
+   q('.ajuda').textContent=erros<3?'Hmm, não é essa... tenta de novo':'Dica: a data aparece no contador, logo abaixo da árvore.'}};
+}
+
+const brincadeiras=[cimento,raspadinha,caixas,cadeado];
+brincadeiras.forEach((b,i)=>pres[i].onclick=()=>{if(!pres[i].classList.contains('on'))return;abertos.has(i)?abrindoPresente(i):b(i)});
+
+/* presente principal e carta só depois dos quatro */
+pres[4].insertAdjacentHTML('beforeend','<g id="cadeadinho" transform="translate(160 464)"><path d="M-5-3v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#f3c969" stroke-width="2.500"/><rect x="-8" y="-4" width="16" height="13" rx="3" fill="#f3c969" stroke="#8d6a2c"/><circle cy="1.500" r="2" fill="#5b2a15"/></g>');
+pres[4].onclick=()=>{if(!pres[4].classList.contains('on'))return;
+ if(liberado()){$('#tempo').scrollIntoView();return}
+ const f=4-abertos.size;vibra(40);$('#dica').innerHTML=`Ainda está trancado &#128274;<br><small>${f===1?'falta 1 presente':'faltam '+f+' presentes'} pra abrir esse</small>`};
+env.classList.add('trancado');
+const aviso=env.nextElementSibling;aviso.id='avisoCarta';aviso.textContent='🔒 abra os 4 presentes da árvore para desbloquear';
+const abrirCarta=env.onclick;
+env.onclick=()=>{if(liberado())abrirCarta();else $('#arvore').scrollIntoView()};
+$('#acender').addEventListener('click',atualizar);
+})();
+</script>
+</body></html>
