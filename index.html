@@ -1,6 +1,4 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Gabriel e Maria Vitória</title>
-<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0c1227">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -1069,7 +1067,7 @@ function cimento(i){
 function raspadinha(i){
  tela('Raspadinha de Natal','Passa o dedo no dourado pra descobrir o que tem embaixo.',
  `<div class="raspa"><span style="width:120px;height:120px">${desenhoCaixa(...CORES[i])}</span><b class="cur">Você achou!</b><canvas width="580" height="380"></canvas></div>`);
- const c=q('canvas'),x=c.getContext('2d',{willReadFrequently:true}),g=x.createLinearGradient(0,0,580,380);
+ const c=q('canvas'),x=c.getContext('2d'),g=x.createLinearGradient(0,0,580,380);
  [[0,'#a8792a'],[.3,'#f6dd92'],[.5,'#c99a43'],[.72,'#fbe9ad'],[1,'#9c6f24']].forEach(([a,b])=>g.addColorStop(a,b));
  x.fillStyle=g;x.fillRect(0,0,580,380);
  for(let k=0;k<500;k++){x.fillStyle=R()>.5?'#fff6':'#7a521533';x.fillRect(R()*580,R()*380,3,3)}
@@ -1080,8 +1078,7 @@ function raspadinha(i){
  const conferir=()=>{const d=x.getImageData(0,0,580,380).data;let v=0,t=0;for(let k=3;k<d.length;k+=4*97){t++;if(d[k]<40)v++}
   if(!fim&&v/t>.55){fim=true;vibra(80);c.style.opacity=0;c.style.pointerEvents='none';q('.ajuda').textContent='Achou!!';espera(1500,()=>ganhou(i))}};
  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);ant=null;raspar(e)};
- let ultima=0;
- c.onpointermove=e=>{if(ant&&!fim){raspar(e);if(e.timeStamp-ultima>120){ultima=e.timeStamp;conferir()}}};
+ c.onpointermove=e=>{if(ant&&!fim){raspar(e);conferir()}};
  c.onpointerup=c.onpointercancel=()=>{ant=null;conferir()};
 }
 
