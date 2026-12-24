@@ -1,4 +1,6 @@
 <!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Gabriel e Maria Vitória</title>
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0c1227">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -896,7 +898,7 @@ function musica(liga){tocando=liga;caixaEl.classList.toggle('tocando',liga);clea
  if(!liga){audio.pause();if(yt){try{yt.pauseVideo()}catch(e){}}$('#recado').textContent='gire a manivela';$('#reserva').style.visibility='hidden';return}
  let iniciou=false;
  if(temMp3){audio.play().then(()=>{iniciou=true}).catch(()=>{$('#reserva').style.visibility='visible'})}
- else if(yt){try{yt.playVideo();iniciou=true}catch(e){$('#reserva').style.visibility='visible'}}
+ else if(yt){try{yt.playVideo()}catch(e){$('#reserva').style.visibility='visible'}}
  else{$('#reserva').style.visibility='visible'}
  const fala=()=>$('#recado').textContent=RECADOS[r++%RECADOS.length];fala();troca=setInterval(fala,3500);
  espera(2500,()=>{if(tocando && !iniciou && !(temMp3&&!audio.paused) && !(yt&&(()=>{try{return yt.getPlayerState()===1}catch(e){return false}})()))$('#reserva').style.visibility='visible'})}
@@ -959,6 +961,36 @@ for(let i=0;i<18;i++){const e=document.createElement('i'),s=20+R()*60;e.classNam
 #envelope.trancado{filter:grayscale(.55) brightness(.92)}
 #cadeadinho{transition:opacity .8s}
 </style>
+
+<style>
+/* fundo parado enquanto uma janela está aberta */
+html:has(.modal.open){overflow:hidden}
+.modal{overscroll-behavior:contain}
+/* brincadeiras: centraliza sem cortar o topo */
+#jogoM.open{justify-content:flex-start}
+#jogoM>*{flex-shrink:0}
+#jogoM>:first-child{margin-top:auto}
+#jogoM>:last-child{margin-bottom:auto}
+/* capa em telas baixas */
+@media(max-height:660px){
+ #capa{padding-top:14px;padding-bottom:132px}
+ #capa .estrela{width:120px;height:120px}
+ #capa h1{font-size:2.5rem;margin:4px 0;line-height:1.15}
+ #capa h1 i{font-size:1.6rem}
+ #capa .rosa{font-size:1.45rem}
+ .arraste{bottom:84px}
+}
+/* celular deitado */
+@media(max-height:500px){
+ #jogoM{padding-top:10px;padding-bottom:10px}
+ #jogoM h3{font-size:1.35rem;max-width:520px;margin-bottom:2px}
+ #jogoM .ajuda{max-width:520px;min-height:1.5em;font-size:.85rem}
+ #jogoM .palco{transform:scale(.72);margin:-30px 0}
+ #jogoM .raspa{transform:scale(.8);margin:-12px 0}
+ #jogoM .discos{margin:8px 0}
+ #jogoM .sair{margin-top:4px;padding:4px}
+}
+</style>
 <div class="modal" id="jogoM"></div>
 <script>
 (()=>{
@@ -978,9 +1010,15 @@ function abrindoPresente(i){
  espera(700,()=>{if(!cx.isConnected)return;vibra(60);cx.classList.add('abre');ct.classList.add('sobe')});
  espera(2300,()=>{if(cx.isConnected)mostrarVale(i)});
 }
+/* envelope na frente do presente que já foi aberto */
+function marcarAberto(i){
+ if(pres[i].querySelector('.jaAberto'))return;
+ const [x,y]=[[74,461],[125,466],[291,464],[239,467]][i];
+ pres[i].insertAdjacentHTML('beforeend',`<g class="jaAberto" transform="translate(${x} ${y}) rotate(${i%2?7:-7})"><rect x="-17" y="-11" width="34" height="23" rx="2.5" fill="#fffaf0" stroke="#b88a48" stroke-width="1"/><path d="M-16 11L-3 0M16 11L3 0" fill="none" stroke="#d8c29a" stroke-width=".8"/><path d="M-16-10L0 3L16-10" fill="#f6e6c6" stroke="#b88a48" stroke-width="1" stroke-linejoin="round"/><circle cy="2" r="5" fill="#a81f38"/><text y="4.4" text-anchor="middle" font-size="7" fill="#ffe9c7">&#9733;</text></g>`);
+}
 function ganhou(i){
  if(!jogo.classList.contains('open'))return;
- abertos.add(i);pres[i].classList.remove('fechado');abrindoPresente(i);atualizar();
+ abertos.add(i);marcarAberto(i);pres[i].classList.remove('fechado');abrindoPresente(i);atualizar();
 }
 function atualizar(){
  const n=abertos.size;
@@ -1034,7 +1072,7 @@ function cimento(i){
 function raspadinha(i){
  tela('Raspadinha de Natal','Passa o dedo no dourado pra descobrir o que tem embaixo.',
  `<div class="raspa"><span style="width:120px;height:120px">${desenhoCaixa(...CORES[i])}</span><b class="cur">Você achou!</b><canvas width="580" height="380"></canvas></div>`);
- const c=q('canvas'),x=c.getContext('2d'),g=x.createLinearGradient(0,0,580,380);
+ const c=q('canvas'),x=c.getContext('2d',{willReadFrequently:true}),g=x.createLinearGradient(0,0,580,380);
  [[0,'#a8792a'],[.3,'#f6dd92'],[.5,'#c99a43'],[.72,'#fbe9ad'],[1,'#9c6f24']].forEach(([a,b])=>g.addColorStop(a,b));
  x.fillStyle=g;x.fillRect(0,0,580,380);
  for(let k=0;k<500;k++){x.fillStyle=R()>.5?'#fff6':'#7a521533';x.fillRect(R()*580,R()*380,3,3)}
@@ -1045,7 +1083,8 @@ function raspadinha(i){
  const conferir=()=>{const d=x.getImageData(0,0,580,380).data;let v=0,t=0;for(let k=3;k<d.length;k+=4*97){t++;if(d[k]<40)v++}
   if(!fim&&v/t>.55){fim=true;vibra(80);c.style.opacity=0;c.style.pointerEvents='none';q('.ajuda').textContent='Achou!!';espera(1500,()=>ganhou(i))}};
  c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);ant=null;raspar(e)};
- c.onpointermove=e=>{if(ant&&!fim){raspar(e);conferir()}};
+ let ultima=0;
+ c.onpointermove=e=>{if(ant&&!fim){raspar(e);if(e.timeStamp-ultima>120){ultima=e.timeStamp;conferir()}}};
  c.onpointerup=c.onpointercancel=()=>{ant=null;conferir()};
 }
 
@@ -1087,6 +1126,26 @@ const aviso=env.nextElementSibling;aviso.id='avisoCarta';aviso.textContent='🔒
 const abrirCarta=env.onclick;
 env.onclick=()=>{if(liberado())abrirCarta();else $('#arvore').scrollIntoView()};
 $('#acender').addEventListener('click',atualizar);
+})();
+</script>
+<script>
+/* o "voltar" do celular fecha a janela aberta em vez de sair do presente */
+(()=>{
+let marcado=false,voltando=false;
+const aberta=()=>document.querySelector('.modal.open');
+const sincronizar=()=>{if(voltando)return;
+ if(aberta()&&!marcado){history.pushState({janela:1},'');marcado=true}
+ else if(!aberta()&&marcado){marcado=false;voltando=true;history.back()}};
+const obs=new MutationObserver(sincronizar);
+document.querySelectorAll('.modal').forEach(m=>obs.observe(m,{attributes:true,attributeFilter:['class']}));
+addEventListener('popstate',()=>{
+ if(voltando){voltando=false;sincronizar();return}
+ marcado=false;
+ document.querySelectorAll('.modal.open').forEach(m=>{
+  if(m.id==='valeM')$('#fecharVale').click();
+  else{m.classList.remove('open');if(m.id==='jogoM')m.innerHTML=''}
+ });
+});
 })();
 </script>
 </body></html>
